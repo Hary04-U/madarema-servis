@@ -32,7 +32,7 @@ npm run prisma:generate
 npm run prisma:seed
 ```
 
-Lokální Docker databázi zastavíte příkazem `npm run db:down`.
+Lokální Docker databázi zastavíte příkazem `npm run db:down` a nebo pokud už ho máte vytvořený lze ho při zastavení spouštět opakovaně příkazem `npm run db:start`.
 
 ### 2. Backend
 
