@@ -4,48 +4,47 @@ Jednoduchý fullstack prototyp procesu servisu vozidel podle Ú5 a TO-BE. Aplika
 
 **Autoři:** Matouš Marciš, Daniel Řehák
 
+## Architektura projektu
+
+Projekt je řešen jako monorepo s `npm workspaces` v TypeScriptu:
+
+- `backend/` – REST API v Node.js a Expressu (výchozí port `8080`), moduly domény, DMN rozhodovací logika (`Triaz_zakazky`, `Zpusob_schvaleni`), časová razítka a auditní záznamy.
+- `database/` – databázová vrstva s **Prisma ORM** a **PostgreSQL** v Dockeru (`schema.prisma`, migrace, seed / ukázková data).
+- `frontend/` – klientská aplikace (výchozí port `5173`) v **Reactu**, **Vite** a **Tailwind CSS** s přepínáním rolí (servisní technik, skladník, mechanik – tablet UI, kontrolor kvality, zákazník – simulace SMS odkazu).
+- `shared/` – sdílené TypeScript typy, enumy, modely a validační schémata.
+
 ## Požadavky
 
 - Node.js a npm
-- Docker Desktop (pro lokální PostgreSQL)
+- Docker Desktop (pro lokální běh databáze PostgreSQL)
 
 ## Spuštění
 
-Příkazy spouštějte z kořenové složky repozitáře. Každý krok aplikace spusťte v samostatném terminálu.
+Příkazy spouštějte z kořenové složky repozitáře. Každou sekci příkazů spusťte v samostatném terminálu.
 
 ### 1. Databáze
 
-```powershell
+```
 npm install
 npm run db:up
-npm run prisma:generate
 npm run prisma:migrate
+npm run prisma:generate
 npm run prisma:seed
 ```
 
-Prisma používá `database/.env`; backend používá `backend/.env`. V obou musí `DATABASE_URL` ukazovat na stejnou PostgreSQL databázi, například:
-
-```dotenv
-DATABASE_URL="postgresql://postgres:heslo123@localhost:5432/madarema-db?schema=public"
-```
-
-Lokální Docker databázi zastavíte příkazem `npm run db:down`. Demo záznamy lze znovu vytvořit pomocí `npm run prisma:reset-demo`; tento skript maže pouze čtyři zakázky s čísly `ZK-2026-038` až `ZK-2026-041` a následně je znovu vloží.
+Lokální Docker databázi zastavíte příkazem `npm run db:down`.
 
 ### 2. Backend
 
-```powershell
+```
 npm run backend:dev
 ```
 
-API běží na `http://localhost:8080`; kontrola dostupnosti je `http://localhost:8080/api/health`.
-
 ### 3. Frontend
 
-```powershell
+```
 npm run frontend:dev
 ```
-
-Vite vypíše lokální adresu, obvykle `http://localhost:5173`. API požadavky `/api` přeposílá na backend.
 
 ## Demo scénáře
 
