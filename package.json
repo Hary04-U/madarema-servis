@@ -1,0 +1,33 @@
+{
+    "name": "madarema",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "backend:dev": "npm run dev -w backend",
+        "backend:email": "npm run email -w backend",
+        "backend:lint": "npm run lint -w backend",
+        "frontend:dev": "npm run dev -w frontend",
+        "frontend:build": "npm run build -w frontend",
+        "frontend:preview": "npm run preview -w frontend",
+        "frontend:lint": "npm run lint -w frontend",
+        "prisma:generate": "npm run generate -w database",
+        "prisma:migrate": "npm run migrate -w database",
+        "prisma:seed": "npm run seed -w database",
+        "prisma:reset-demo": "npm run reset-demo -w database",
+        "prisma:studio": "npm run studio -w database",
+        "db:up": "docker run --name madarema-db-container -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=heslo123 -e POSTGRES_DB=madarema-db -p 5432:5432 -d postgres:latest",
+        "db:down": "docker rm -f madarema-db-container"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "private": true,
+    "workspaces": [
+        "backend",
+        "database",
+        "frontend"
+    ]
+}

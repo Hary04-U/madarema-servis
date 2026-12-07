@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StavZakazky {
+  REZERVOVANO
+  PRIJATO
+  CEKA_NA_DIAGNOSTIKU
+  CEKA_NA_SCHVALENI
+  CEKA_NA_DILY
+  OPRAVA_PROBIHA
+  CEKA_NA_KONTROLU
+  K_DOPRACOVANI
+  CEKA_NA_VYZVEDNUTI
+  DOKONCENO
+}
+
+enum Role {
+  TECHNIK
+  SKLADNIK
+  MECHANIK
+  KONTROLOR_MECHANIK
+  VEDOUCI_DILNY
+}
+
+enum ZpusobSchvaleni {
+  AUTOMATICKY
+  SMS
+  TELEFON
+}
+
+enum StavSchvaleni {
+  CEKA
+  SCHVALENO
+  ZAMITNUTO
+  CEKA_NA_TELEFON
+}
+
+enum TypObjednavky {
+  PREDOBJEDNAVKA
+  EXPRES
+}
+
+enum StavDodani {
+  OBJEDNANO
+  DODANO
+  VYDANO
+}
+
+enum TypPolozky {
+  PRACE
+  MATERIAL
+}
+
+enum VysledekKontroly {
+  V_PORADKU
+  VRACENO
+}
+
+enum StavUhrady {
+  NEUHRAZENO
+  UHRAZENO
+}
+
+model Zakaznik {
+  id        String    @id @default(cuid())
+  jmeno     String
+  prijmeni  String
+  telefon   String
+  email     String?   @unique
+  ico       String?
+  dic       String?
+  zakazky   Zakazka[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Vozidlo {
+  id             String    @id @default(cuid())
+  vin            String    @unique
+  spz            String    @unique
+  znacka         String
+  model          String
+  rokVyroby      Int?
+  stavTachometru Int?
+  zakazky        Zakazka[]
+}
+
+model Zakazka {
+  id                String            @id @default(cuid())
+  cislo             String            @unique
+  zakaznikId        String
+  vozidloId         String
+  popisZavady       String
+  limitVicepraci    Float             @default(0)
+  souhlasSms        Boolean           @default(false)
+  podpis            String?
+  typPozadavku      String            @default("Oprava")
+  predobjednatDily  Boolean           @default(false)
+  kontrolorRole     Role              @default(KONTROLOR_MECHANIK)
+  stav              StavZakazky       @default(REZERVOVANO)
+  prijatoAt         DateTime?
+  diagnostikaAt     DateTime?
+  opravaDokoncenaAt DateTime?
+  kontrolaAt        DateTime?
+  uzavrenoAt        DateTime?
+  zakaznik          Zakaznik          @relation(fields: [zakaznikId], references: [id])
+  vozidlo           Vozidlo           @relation(fields: [vozidloId], references: [id])
+  viceprace         Viceprace[]
+  objednavky        DilObjednavka[]
+  polozky           PolozkaZakazky[]
+  kontroly          KontrolaKvality[]
+  faktura           Faktura?
+  audit             AuditZaznam[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([stav])
+}
+
+model Viceprace {
+  id             String          @id @default(cuid())
+  zakazkaId      String
+  popis          String
+  odhadovanaCena Float
+  kriticka       Boolean         @default(false)
+  fotografie     String?
+  zpusob         ZpusobSchvaleni
+  stavSchvaleni  StavSchvaleni   @default(CEKA)
+  odeslanoAt     DateTime?
+  rozhodnutoAt   DateTime?
+  schvalil       String?
+  poznamka       String?
+  zakazka        Zakazka         @relation(fields: [zakazkaId], references: [id], onDelete: Cascade)
+  createdAt      DateTime        @default(now())
+}
+
+model DilObjednavka {
+  id                 String        @id @default(cuid())
+  zakazkaId          String
+  kodDilu            String
+  nazev              String
+  mnozstvi           Int           @default(1)
+  typ                TypObjednavky
+  stav               StavDodani    @default(OBJEDNANO)
+  cisloDodacihoListu String?
+  zakazka            Zakazka       @relation(fields: [zakazkaId], references: [id], onDelete: Cascade)
+  createdAt          DateTime      @default(now())
+}
+
+model PolozkaZakazky {
+  id        String     @id @default(cuid())
+  zakazkaId String
+  typ       TypPolozky
+  nazev     String
+  mnozstvi  Float
+  cena      Float
+  mechanik  String
+  zakazka   Zakazka    @relation(fields: [zakazkaId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+}
+
+model KontrolaKvality {
+  id             String           @id @default(cuid())
+  zakazkaId      String
+  kontrolor      String
+  vysledek       VysledekKontroly
+  checklist      String
+  poznamka       String?
+  kontrolovanoAt DateTime         @default(now())
+  zakazka        Zakazka          @relation(fields: [zakazkaId], references: [id], onDelete: Cascade)
+}
+
+model Faktura {
+  id           String     @id @default(cuid())
+  zakazkaId    String     @unique
+  cisloDokladu String     @unique
+  bezDph       Float
+  sDph         Float
+  stavUhrady   StavUhrady @default(NEUHRAZENO)
+  vystavenaAt  DateTime   @default(now())
+  uhrazenaAt   DateTime?
+  zakazka      Zakazka    @relation(fields: [zakazkaId], references: [id], onDelete: Cascade)
+}
+
+model AuditZaznam {
+  id        String   @id @default(cuid())
+  zakazkaId String
+  udalost   String
+  detail    String
+  provedl   String
+  cas       DateTime @default(now())
+  zakazka   Zakazka  @relation(fields: [zakazkaId], references: [id], onDelete: Cascade)
+
+  @@index([zakazkaId, cas])
+}
